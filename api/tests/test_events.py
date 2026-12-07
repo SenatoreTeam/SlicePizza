@@ -1,7 +1,8 @@
 """Order events: the outbox (order_events) and the relay that publishes it (ADR 0004).
 
-RabbitMQ itself is not needed here: the relay is driven with a fake publisher
-(one test builds the real one against a closed port).
+RabbitMQ itself is not needed here: the relay is driven with a fake publisher.
+Two tests build the real one: against a closed port, and over a fake pika
+connection whose channel setup fails (the connection must end up closed).
 CI's docker compose smoke test checks the real broker end to end.
 """
 
@@ -297,6 +298,51 @@ def test_relay_keeps_trying_when_rabbitmq_is_down(client):
     finally:
         relay.stop()
     assert len(attempts) == 2
+
+
+@pytest.mark.parametrize("failing", ["channel", "exchange_declare", "confirm_delivery"])
+def test_publisher_closes_its_connection_when_the_channel_setup_fails(monkeypatch, failing):
+    """A connection opened before a failed channel setup is closed, not left open.
+
+    The relay only closes a publisher it got back, and it retries with a new one,
+    so a half-built publisher would leave one RabbitMQ connection open per retry.
+    Each step of the setup fails in turn: all of them must stay inside the cleanup.
+    """
+    import pika
+
+    connections = []
+
+    def fail_if(step):
+        if step == failing:
+            raise pika.exceptions.ChannelClosedByBroker(406, "PRECONDITION_FAILED - inequivalent arg 'type'")
+
+    class FakeChannel:
+        def exchange_declare(self, *args, **kwargs):
+            fail_if("exchange_declare")
+
+        def confirm_delivery(self):
+            fail_if("confirm_delivery")
+
+    class FakeConnection:
+        def __init__(self, params):
+            self.is_open = True
+            connections.append(self)
+
+        def channel(self):
+            fail_if("channel")
+            return FakeChannel()
+
+        def close(self):
+            self.is_open = False
+
+    monkeypatch.setattr(pika, "BlockingConnection", FakeConnection)
+    settings = RabbitMQSettings(host="rabbitmq", port=5672, user="u", password="p", vhost="/")
+
+    with pytest.raises(pika.exceptions.ChannelClosedByBroker):
+        RabbitMQPublisher(settings)
+
+    [connection] = connections
+    assert not connection.is_open
 
 
 def test_relay_keeps_the_rabbitmq_connection_when_the_database_fails(client, monkeypatch):
