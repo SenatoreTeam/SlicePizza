@@ -13,7 +13,7 @@ pika>=1.5.0,<2.0
 # python-dotenv (--env-file) and watchfiles (--reload, a dev-only need). The
 # API uses none of them, and PyYAML has no wheel for Python 3.15, so it was
 # compiled from source on every image build.
-uvicorn>=0.54.0,<1.0
+uvicorn>=0.55.0,<1.0
 uvloop>=0.23.0,<1.0 ; sys_platform != "win32" and platform_python_implementation == "CPython"
 httptools>=0.9.0,<1.0
 
