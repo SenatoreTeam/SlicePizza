@@ -23,6 +23,26 @@
 # Security fixes say that something was fixed, never how to exploit it.
 
 [[release]]
+version = "1.7.1"
+date = 2026-12-07
+title.en = "Security fixes in the server images"
+title.pt-br = "Correções de segurança nas imagens do servidor"
+
+[[release.item]]
+kind = "security"
+area = "System"
+text.en = "The API, the worker and the web server that serves the menu and the kitchen board get the latest security fixes of OpenSSL (3.5.10), and the web server also those of BusyBox. Nothing changes for customers or the kitchen."
+text.pt-br = "A API, o worker e o servidor web que serve o cardápio e o painel da cozinha recebem as últimas correções de segurança do OpenSSL (3.5.10), e o servidor web também as do BusyBox. Nada muda para os clientes nem para a cozinha."
+
+[[release.item]]
+kind = "improvement"
+area = "System"
+text.en = "The API's web framework, FastAPI, is updated from 0.163.2 to 0.165.0, its Redis client (redis-py) from 8.1.0 to 8.2.0 and its data validation library, Pydantic, from 2.14.3 to 2.14.4. They bring their own bug fixes; nothing changes for customers or the kitchen."
+text.pt-br = "O framework web da API, o FastAPI, foi atualizado de 0.163.2 para 0.165.0, o seu cliente Redis (redis-py) de 8.1.0 para 8.2.0 e a sua biblioteca de validação de dados, o Pydantic, de 2.14.3 para 2.14.4. Eles trazem correções próprias; nada muda para os clientes nem para a cozinha."
+source = "dependabot"
+pr = 122
+
+[[release]]
 version = "1.7.0"
 date = 2026-11-27
 title.en = "A safer kitchen login"
