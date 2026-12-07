@@ -16,11 +16,13 @@ RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requireme
 
 # Hardening (Phase 8, ADR 0021). The image's own pip is not needed to run the
 # app, and carries copies of libraries (urllib3, msgpack, setuptools) that
-# vulnerability scans flag: remove it. zlib1g and libzstd1 (CVE-2026-124851) are
-# upgraded when Debian has a security fix newer than the base image (a no-op
-# once the base catches up).
+# vulnerability scans flag: remove it. The Debian packages that have a security
+# fix newer than the base image are upgraded here (a no-op once the base catches
+# up): zlib1g and libzstd1 (CVE-2026-124851), and OpenSSL's libssl3t64, openssl
+# and openssl-provider-legacy (CVE-2026-107494, CVE-2026-124709: 3.5.10).
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+       zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/* \
     && pip uninstall -y pip
 
