@@ -23,8 +23,8 @@
 # Security fixes say that something was fixed, never how to exploit it.
 
 [[release]]
-version = "1.6.4"
-date = 2026-11-24
+version = "1.7.2"
+date = 2026-12-07
 title.en = "The API closes a half-open RabbitMQ connection"
 title.pt-br = "A API fecha uma conexão com o RabbitMQ que ficou pela metade"
 
@@ -33,6 +33,112 @@ kind = "fix"
 area = "System"
 text.en = "When the API could not finish setting up its connection to RabbitMQ, it left that connection open and opened a new one on every retry. It now closes it before trying again. Order updates reach Telegram as before."
 text.pt-br = "Quando a API não conseguia terminar de preparar a sua conexão com o RabbitMQ, deixava essa conexão aberta e abria outra a cada nova tentativa. Agora ela a fecha antes de tentar de novo. As atualizações dos pedidos chegam ao Telegram como antes."
+
+[[release]]
+version = "1.7.1"
+date = 2026-12-07
+title.en = "Security fixes in the server images"
+title.pt-br = "Correções de segurança nas imagens do servidor"
+
+[[release.item]]
+kind = "security"
+area = "System"
+text.en = "The API, the worker and the web server that serves the menu and the kitchen board get the latest security fixes of OpenSSL (3.5.10), and the web server also those of BusyBox. Nothing changes for customers or the kitchen."
+text.pt-br = "A API, o worker e o servidor web que serve o cardápio e o painel da cozinha recebem as últimas correções de segurança do OpenSSL (3.5.10), e o servidor web também as do BusyBox. Nada muda para os clientes nem para a cozinha."
+
+[[release.item]]
+kind = "improvement"
+area = "System"
+text.en = "The API's web framework, FastAPI, is updated from 0.163.2 to 0.165.0, its Redis client (redis-py) from 8.1.0 to 8.2.0 and its data validation library, Pydantic, from 2.14.3 to 2.14.4. They bring their own bug fixes; nothing changes for customers or the kitchen."
+text.pt-br = "O framework web da API, o FastAPI, foi atualizado de 0.163.2 para 0.165.0, o seu cliente Redis (redis-py) de 8.1.0 para 8.2.0 e a sua biblioteca de validação de dados, o Pydantic, de 2.14.3 para 2.14.4. Eles trazem correções próprias; nada muda para os clientes nem para a cozinha."
+source = "dependabot"
+pr = 122
+
+[[release]]
+version = "1.7.0"
+date = 2026-11-27
+title.en = "A safer kitchen login"
+title.pt-br = "Um login da cozinha mais seguro"
+
+[[release.item]]
+kind = "security"
+area = "Kitchen"
+text.en = "The kitchen board has its own login page instead of the browser's pop-up: it asks only for the password, stays logged in for 12 hours on each device, and has a Log out button. After 5 wrong passwords from one place, that place waits 15 minutes."
+text.pt-br = "O painel da cozinha tem a sua própria página de login no lugar da janela do navegador: pede só a senha, fica conectado por 12 horas em cada aparelho e tem um botão Log out. Depois de 5 senhas erradas de um mesmo lugar, esse lugar espera 15 minutos."
+
+[[release.item]]
+kind = "fix"
+area = "Orders"
+text.en = "The limit on orders per customer now counts each customer on their own. Behind the server's proxy, every customer looked like the same address, so a busy evening could count everyone together."
+text.pt-br = "O limite de pedidos por cliente agora conta cada cliente separadamente. Atrás do proxy do servidor, todos os clientes pareciam o mesmo endereço, então uma noite movimentada podia contar todo mundo junto."
+
+[[release.item]]
+kind = "security"
+area = "System"
+text.en = "A compression library inside the API and worker images is updated with a security fix that the base image did not have yet."
+text.pt-br = "Uma biblioteca de compressão dentro das imagens da API e do worker foi atualizada com uma correção de segurança que a imagem base ainda não tinha."
+
+[[release]]
+version = "1.6.5"
+date = 2026-11-25
+title.en = "Menu cache fixes and the Redis client update"
+title.pt-br = "Correções no cache do cardápio e atualização do cliente Redis"
+
+[[release.item]]
+kind = "fix"
+area = "Menu"
+text.en = "After the API restarts, the menu no longer shows the previous version for up to a minute: the copy in the cache is dropped before the cache is used."
+text.pt-br = "Depois que a API reinicia, o cardápio não mostra mais a versão anterior por até um minuto: a cópia no cache é apagada antes de o cache ser usado."
+
+[[release.item]]
+kind = "fix"
+area = "System"
+text.en = "The menu cache can no longer break the menu or the API: a damaged entry in Redis, or a `REDIS_PORT` that is not a number, now only turns the cache off. A Redis that is never reached shows in the API's log, and a Redis that hangs no longer holds up the API's shutdown."
+text.pt-br = "O cache do cardápio não consegue mais derrubar o cardápio nem a API: uma entrada estragada no Redis, ou um `REDIS_PORT` que não é número, agora só desliga o cache. Um Redis que nunca responde aparece no log da API, e um Redis travado não segura mais o desligamento da API."
+
+[[release.item]]
+kind = "improvement"
+area = "System"
+text.en = "The API's Redis client (redis-py), used by the menu cache, is updated from 7.4.1 to 8.1.0. The cache sets the connection settings that changed in the new version itself, so it works as before; nothing changes for customers or the kitchen."
+text.pt-br = "O cliente Redis da API (redis-py), usado pelo cache do cardápio, foi atualizado de 7.4.1 para 8.1.0. O próprio cache define as configurações de conexão que mudaram na nova versão, então ele funciona como antes; nada muda para os clientes nem para a cozinha."
+source = "dependabot"
+pr = 111
+
+[[release]]
+version = "1.6.4"
+date = 2026-11-25
+title.en = "RabbitMQ client update in the worker"
+title.pt-br = "Atualização do cliente RabbitMQ no worker"
+
+[[release.item]]
+kind = "improvement"
+area = "Telegram"
+text.en = "The worker that sends the Telegram notifications reads order updates from RabbitMQ with a new version of its client, pika (1.4.4 to 1.5.0), the same as the API since 1.6.3. Notifications go out as before."
+text.pt-br = "O worker que envia as notificações do Telegram lê as atualizações dos pedidos do RabbitMQ com uma nova versão do seu cliente, o pika (de 1.4.4 para 1.5.0), a mesma da API desde a 1.6.3. As notificações saem como antes."
+source = "dependabot"
+pr = 112
+
+[[release]]
+version = "1.6.3"
+date = 2026-11-24
+title.en = "FastAPI, SQLAlchemy and RabbitMQ client updates in the API"
+title.pt-br = "Atualizações do FastAPI, do SQLAlchemy e do cliente RabbitMQ na API"
+
+[[release.item]]
+kind = "improvement"
+area = "System"
+text.en = "The API's web framework, FastAPI, is updated from 0.163.1 to 0.163.2, and its database library, SQLAlchemy, from 2.1.8 to 2.1.9. Both bring their own bug fixes; nothing changes for customers or the kitchen."
+text.pt-br = "O framework web da API, o FastAPI, foi atualizado de 0.163.1 para 0.163.2, e a sua biblioteca de banco de dados, o SQLAlchemy, de 2.1.8 para 2.1.9. Os dois trazem correções próprias; nada muda para os clientes nem para a cozinha."
+source = "dependabot"
+pr = 113
+
+[[release.item]]
+kind = "improvement"
+area = "System"
+text.en = "The API sends order updates to RabbitMQ with a new version of its client, pika (1.4.4 to 1.5.0). Order updates reach Telegram as before."
+text.pt-br = "A API envia as atualizações dos pedidos ao RabbitMQ com uma nova versão do seu cliente, o pika (de 1.4.4 para 1.5.0). As atualizações dos pedidos chegam ao Telegram como antes."
+source = "dependabot"
+pr = 113
 
 [[release]]
 version = "1.6.1"

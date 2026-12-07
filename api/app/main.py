@@ -12,6 +12,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
+from pydantic import TypeAdapter
 from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
@@ -22,6 +23,7 @@ from .config import settings
 from .database import Base, SessionLocal, engine, get_db, wait_for_database
 from .events import ORDER_CREATED, ORDER_STATUS_CHANGED, record_event
 from .internal import router as internal_router
+from .kitchen_login import router as kitchen_login_router
 from .models import ALLOWED_TRANSITIONS, Order, OrderEvent, OrderItem, OrderStatus, Pizza
 from .outbox import OutboxRelay, RabbitMQPublisher
 from .ratelimit import limit_orders
@@ -164,6 +166,7 @@ if settings.cors_origins:
 
 # Routes for the notification worker (ADR 0006): off without INTERNAL_API_TOKEN.
 app.include_router(internal_router)
+app.include_router(kitchen_login_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -290,10 +293,15 @@ def health(db: Session = Depends(get_db)) -> dict[str, str | int | None]:
     }
 
 
+# A cached menu must have this shape to be served (ADR 0019): during a deploy
+# with several API copies (ADR 0020), an older copy may write another one.
+_MENU = TypeAdapter(list[PizzaOut])
+
+
 @app.get("/menu", response_model=list[PizzaOut])
 def get_menu(db: Session = Depends(get_db)) -> list[dict]:
     """List the pizzas on the menu (from Redis when it is on, ADR 0019)."""
-    cached = cache.get_menu()
+    cached = cache.get_menu(check=_MENU.validate_python)
     if cached is not None:
         return cached
     pizzas = db.scalars(select(Pizza).order_by(Pizza.id))

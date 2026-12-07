@@ -25,6 +25,12 @@ RUN python3 -I /src/.github/scripts/releases.py --json > /releases.json \
 # which picks up the Alpine fixes the official image gets under the same tag.
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 
+# The Alpine packages that have a security fix newer than the official image are
+# upgraded here (a no-op once it is rebuilt with them): OpenSSL's libcrypto3 and
+# libssl3 (CVE-2026-107494: 3.5.10) and BusyBox's busybox, busybox-binsh and
+# ssl_client (CVE-2026-140044: 1.37.0-r32).
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client
+
 # The official image gives the caddy binary the capability to bind ports below
 # 1024. This image listens on 8080 and runs with all capabilities dropped and
 # no-new-privileges, so remove it: a binary asking for a capability it cannot
